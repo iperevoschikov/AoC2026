@@ -62,7 +62,7 @@ fn part2(_program: &[usize]) -> usize {
             .iter()
             .filter(|&&instruction| instruction == pointer)
             .count();
-        result += count * 6;
+        result += count * BUFFER.len();
         program.retain(|&instruction| instruction != pointer);
         if let Some((index, next)) = program
             .iter()
@@ -83,17 +83,38 @@ fn part2(_program: &[usize]) -> usize {
 
 fn shift(next: usize, current: usize) -> usize {
     if next == current {
-        6
+        BUFFER.len()
     } else if next > current {
         next - current
     } else {
-        6 + next - current
+        BUFFER.len() + next - current
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shift_same_position_travels_full_cycle() {
+        for position in 0..BUFFER.len() {
+            assert_eq!(shift(position, position), BUFFER.len());
+        }
+    }
+
+    #[test]
+    fn shift_moves_forward() {
+        assert_eq!(shift(1, 0), 1);
+        assert_eq!(shift(5, 0), 5);
+        assert_eq!(shift(4, 2), 2);
+    }
+
+    #[test]
+    fn shift_wraps_around_buffer() {
+        assert_eq!(shift(0, 5), 1);
+        assert_eq!(shift(1, 4), 3);
+        assert_eq!(shift(0, 1), 5);
+    }
 
     #[test]
     fn buffer_has_expected_order() {
